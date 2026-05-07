@@ -67,14 +67,14 @@
 
         if (!currentTeam) continue;
 
-        const playerWithId = rawLine.match(/^\s*\d+\s+(?:[A-Z]{2,3}\s+)?(.+?)\s+(\d{5,})\s+\d+/);
+        const playerWithId = rawLine.match(/^\s*\d+\s+(?:[A-Z]{2,3}\s+)*(.+?)\s+(\d{5,})/);
         if (playerWithId) {
           const fideId = playerWithId[2].trim();
           output.push(`${currentTeam}; ${fideId}`);
           continue;
         }
 
-        const playerNoId = rawLine.match(/^\s*\d+\s+(?:[A-Z]{2,3}\s+)?(.+?)\s+\d{3,4}/);
+        const playerNoId = rawLine.match(/^\s*\d+\s+(?:[A-Z]{2,3}\s+)*(.+?)\s+\d{3,4}/);
         if (playerNoId) {
           const name = playerNoId[1].trim();
           output.push(`${currentTeam}; ${name}`);
@@ -90,7 +90,7 @@
       const results = [];
 
       for (let line of lines) {
-        const match = line.match(/^\s*\d+\s+(?:[A-Z]{2,3}\s+)?(.+?)\s+(\d{5,})\s+\d+/);
+        const match = line.match(/^\s*\d+\s+(?:[A-Z]{2,3}\s+)*(.+?)\s+(\d{5,})/);
         if (match) {
           const name = match[1].trim();
           const fideId = match[2].trim();
