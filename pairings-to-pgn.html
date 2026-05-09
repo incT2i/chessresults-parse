@@ -31,10 +31,7 @@
 <body>
   <h2>Chess-Results pairings to PGN</h2>
 
-  <label for="textInput">Paste full Chess-Results pairings page text:</label>
-  <textarea id="textInput"></textarea>
-
-  <label for="file">Or upload pairings file (XLSX/XLS/CSV):</label>
+  <label for="file">Upload pairings file (XLSX/XLS/CSV):</label>
   <input id="file" type="file" accept=".xlsx,.xls,.csv" />
   <div id="status" class="footer-note">No file loaded.</div>
 
@@ -77,13 +74,10 @@
   <label for="output">Generated PGN</label>
   <textarea id="output" readonly></textarea>
 
-  <p class="footer-note">If pasted text exists, it is used first. Otherwise the uploaded file is used.</p>
-
 <script>
 (function(){
   const $ = (id) => document.getElementById(id);
   const fileInput = $('file');
-  const textInput = $('textInput');
   const statusEl = $('status');
   const msgEl = $('msg');
   const eventEl = $('event');
@@ -259,24 +253,6 @@
     return pickBestName(row.slice(safeStart, safeEnd));
   }
 
-  function parseTextToRows(text) {
-    const lines = text.split(/\r?\n/);
-    const rows = [];
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed) continue;
-      let cells = [];
-      if (line.includes('\t')) {
-        cells = line.split('\t').map(trimCell);
-      } else {
-        cells = line.split(/\s{2,}/).map(trimCell);
-      }
-      const nonEmpty = cells.filter(c => c !== '');
-      if (nonEmpty.length > 0) rows.push(nonEmpty);
-    }
-    return rows;
-  }
-
   function parsePairings(rows, headerRowIndex, cols) {
     const games = [];
     for (let r = headerRowIndex + 1; r < rows.length; r++) {
@@ -357,13 +333,11 @@
   }
 
   function build() {
-    const pastedText = textInput.value.trim();
-    const parsedTextRows = pastedText ? parseTextToRows(pastedText) : null;
-    const sourceRows = (parsedTextRows && parsedTextRows.length > 0) ? parsedTextRows : rawRows;
-    if (!sourceRows) {
-      setMsg('Please paste page text or load a file first.', 'error');
+    if (!rawRows) {
+      setMsg('Please load a file first.', 'error');
       return;
     }
+    const sourceRows = rawRows;
 
     const meta = {
       event: eventEl.value.trim(),
@@ -382,7 +356,7 @@
 
     const { headerRowIndex, cols } = findHeader(sourceRows);
     if (headerRowIndex < 0 || cols.white == null || cols.black == null) {
-      setMsg('Could not find a pairings table with White/Black columns. Paste the full page text or upload the exact Chess-Results export.', 'error');
+      setMsg('Could not find a pairings table with White/Black columns in the uploaded file.', 'error');
       return;
     }
     const games = parsePairings(sourceRows, headerRowIndex, cols);
@@ -440,12 +414,7 @@
       const detected = autodetectMeta(rows);
       fillMeta(detected);
 
-      const { headerRowIndex } = findHeader(rows);
-      if (headerRowIndex >= 0) {
-        setStatus(`Loaded ${file.name} — found pairings header at row ${headerRowIndex + 1}.`, true);
-      } else {
-        setStatus(`Loaded ${file.name} — couldn’t find pairings header.`, false);
-      }
+      setStatus(`Loaded ${file.name}.`, true);
     } catch (err) {
       console.error(err);
       setStatus('Failed to read file.', false, true);
