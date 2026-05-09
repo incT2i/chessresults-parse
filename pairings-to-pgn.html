@@ -105,9 +105,9 @@
     statusEl.className = ok ? 'ok' : err ? 'error' : 'footer-note';
   }
 
-  function setMsg(html, cls='footer-note') {
+  function setMsg(message, cls='footer-note') {
     msgEl.className = cls;
-    msgEl.textContent = html;
+    msgEl.textContent = message;
   }
 
   function readFile(file) {
@@ -255,7 +255,7 @@
 
   function pickNameFromRange(row, start, endExclusive) {
     const safeStart = Math.max(0, start || 0);
-    const safeEnd = Math.max(safeStart, Math.min(row.length, endExclusive == null ? row.length : endExclusive));
+    const safeEnd = Math.max(safeStart, Math.min(row.length, endExclusive ?? row.length));
     return pickBestName(row.slice(safeStart, safeEnd));
   }
 
@@ -285,16 +285,16 @@
       if (!joined) continue;
       if (/^you find all details|^chess\-tournament|^page|^created on/i.test(joined)) break;
 
-      const whiteCell = (cols.white != null) ? row[cols.white] : '';
-      const blackCell = (cols.black != null) ? row[cols.black] : '';
+      const whiteCell = (cols.white !== null && cols.white !== undefined) ? row[cols.white] : '';
+      const blackCell = (cols.black !== null && cols.black !== undefined) ? row[cols.black] : '';
       let white = whiteCell;
       let black = blackCell;
 
       if (!white && !black) continue;
       if (/^bo\./i.test(white)) continue;
 
-      const whiteRangeEnd = cols.whiteElo != null ? cols.whiteElo : (cols.resultCol != null ? cols.resultCol : row.length);
-      const blackRangeEnd = cols.blackElo != null ? cols.blackElo : row.length;
+      const whiteRangeEnd = (cols.whiteElo !== null && cols.whiteElo !== undefined) ? cols.whiteElo : ((cols.resultCol !== null && cols.resultCol !== undefined) ? cols.resultCol : row.length);
+      const blackRangeEnd = (cols.blackElo !== null && cols.blackElo !== undefined) ? cols.blackElo : row.length;
       const whitePicked = pickNameFromRange(row, cols.white || 0, whiteRangeEnd);
       const blackPicked = pickNameFromRange(row, cols.black || 0, blackRangeEnd);
       if (whitePicked) white = whitePicked;
@@ -302,9 +302,9 @@
 
       if (!white || !black || isTitle(white) || isTitle(black)) continue;
 
-      const whiteElo = (cols.whiteElo != null) ? row[cols.whiteElo] : '';
-      const blackElo = (cols.blackElo != null) ? row[cols.blackElo] : '';
-      const result = cols.resultCol != null ? normalizeResult(row[cols.resultCol]) : '*';
+      const whiteElo = (cols.whiteElo !== null && cols.whiteElo !== undefined) ? row[cols.whiteElo] : '';
+      const blackElo = (cols.blackElo !== null && cols.blackElo !== undefined) ? row[cols.blackElo] : '';
+      const result = (cols.resultCol !== null && cols.resultCol !== undefined) ? normalizeResult(row[cols.resultCol]) : '*';
       games.push({ white, black, whiteElo, blackElo, result });
     }
     return games;
@@ -470,6 +470,7 @@
       try {
         const textarea = outputEl;
         textarea.select();
+        // Legacy fallback for browsers where Clipboard API copy is unavailable.
         const copied = document.execCommand('copy');
         if (copied) {
           setMsg('PGN copied to clipboard.', 'ok');
