@@ -202,7 +202,7 @@
   }
 
   function normalizeResult(raw) {
-    if (raw == null || trimCell(raw) === '') return '*';
+    if (raw === null || raw === undefined || trimCell(raw) === '') return '*';
     const text = trimCell(raw).toLowerCase()
       .replace(/½/g, '1/2')
       .replace(/[\u2013\u2014]/g, '-')
