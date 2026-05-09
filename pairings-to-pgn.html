@@ -43,7 +43,7 @@
   <input id="date" type="date" />
 
   <label for="gameRange">Game range (1-based, optional)</label>
-  <input id="gameRange" type="text" placeholder='e.g., 12-30 or 7' />
+  <input id="gameRange" type="text" placeholder="e.g., 12-30 or 7" />
 
   <div style="margin-top:12px;">
     <input type="checkbox" id="includeRatings" checked />
@@ -202,6 +202,7 @@
   }
 
   function normalizeResult(raw) {
+    if (raw == null || trimCell(raw) === '') return '*';
     const text = trimCell(raw).toLowerCase()
       .replace(/½/g, '1/2')
       .replace(/[\u2013\u2014]/g, '-')
@@ -413,10 +414,18 @@
       await navigator.clipboard.writeText(outputEl.value || '');
       setMsg('PGN copied to clipboard.', 'ok');
     } catch {
-      const textarea = outputEl;
-      textarea.select();
-      document.execCommand('copy');
-      setMsg('PGN copied to clipboard.', 'ok');
+      try {
+        const textarea = outputEl;
+        textarea.select();
+        const copied = document.execCommand('copy');
+        if (copied) {
+          setMsg('PGN copied to clipboard.', 'ok');
+        } else {
+          setMsg('Unable to copy automatically. Please select and copy manually.', 'error');
+        }
+      } catch {
+        setMsg('Unable to copy automatically. Please select and copy manually.', 'error');
+      }
     }
   });
 
