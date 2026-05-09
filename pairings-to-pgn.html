@@ -4,80 +4,75 @@
   <meta charset="utf-8" />
   <title>Chess-Results pairings to PGN</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <!-- SheetJS (XLSX) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root { color-scheme: light dark; }
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 20px; line-height: 1.4; }
-    h1 { font-size: 1.3rem; margin-bottom: 12px; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 900px; }
-    label { display: block; font-weight: 600; margin: 12px 0 6px; }
-    input[type="text"] { width: 100%; padding: 8px; }
-    input[type="date"], input[type="number"] { padding: 8px; }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-    .controls > * { padding: 8px 12px; }
-    .muted { opacity: 0.7; font-size: 0.9rem; }
-    textarea { width: 100%; height: 380px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; }
-    .pill { padding: 4px 8px; border-radius: 8px; background: #eef; display: inline-block; margin-left: 6px; }
-    .error { color: #b00020; font-weight: 600; }
-    .ok { color: #0a7; font-weight: 600; }
-    footer { margin-top: 16px; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 16px; line-height: 1.35; }
+    h2 { font-size: 1.2rem; margin: 0 0 8px; }
+    label { display: block; font-weight: 600; margin: 8px 0 4px; }
+    textarea { width: 100%; height: 130px; padding: 8px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; resize: vertical; box-sizing: border-box; }
+    #output { height: 260px; }
+    input[type="text"], input[type="date"], input[type="number"] { width: 100%; padding: 6px 8px; box-sizing: border-box; }
+    button { padding: 8px 12px; border-radius: 5px; border: 1px solid #ccc; background: #eee; color: #222; cursor: pointer; margin-right: 8px; transition: background 0.2s; }
+    button:hover { background-color: #ddd; }
+    .meta-grid { display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)); gap: 8px 12px; margin-top: 6px; }
+    .round-block { margin: 10px 0 10px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .footer-note { margin-top: 6px; opacity: 0.7; font-size: 0.95rem; }
+    .error { color: #b00020; font-weight: 600; margin-top: 6px; }
+    .ok { color: #0a7; font-weight: 600; margin-top: 6px; }
+    @media (max-width: 860px) {
+      .meta-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .meta-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <h1>Chess-Results pairings to PGN</h1>
+  <h2>Chess-Results pairings to PGN</h2>
 
-  <div class="row">
+  <label for="file">Upload pairings file (XLSX/XLS/CSV):</label>
+  <input id="file" type="file" accept=".xlsx,.xls,.csv" />
+  <div id="status" class="footer-note">No file loaded.</div>
+
+  <div class="meta-grid">
     <div>
-      <label>Upload Chess-Results file <span class="muted">(XLSX/XLS/CSV)</span></label>
-      <input id="file" type="file" accept=".xlsx,.xls,.csv" />
-      <div id="status" class="muted" style="margin-top:8px;">No file loaded.</div>
-
-      <label style="margin-top:16px;">Options</label>
-      <div>
-        <input type="checkbox" id="includeRatings" checked />
-        <label for="includeRatings" style="display:inline;font-weight:400;">Include Elo tags</label>
-      </div>
-
-      <div class="controls">
-        <button id="parseBtn">Parse and build PGN</button>
-        <button id="downloadBtn" disabled>Download PGN</button>
-        <button id="copyBtn" disabled>Copy PGN</button>
-      </div>
-
-      <div id="msg" class="muted"></div>
+      <label for="event">Tournament event</label>
+      <input id="event" type="text" />
     </div>
-
     <div>
-      <label>Tournament event</label>
-      <input id="event" type="text" placeholder="e.g., FIDE Grand Swiss Tournament 2025 Open" />
-
-      <label>Site / Location</label>
-      <input id="site" type="text" placeholder="e.g., Samarkand" />
-
-      <div class="row" style="grid-template-columns: 1fr 1fr;">
-        <div>
-          <label>Round</label>
-          <input id="round" type="number" min="1" step="1" placeholder="e.g., 3" />
-        </div>
-        <div>
-          <label>Date</label>
-          <input id="date" type="date" />
-        </div>
-      </div>
-
-      <div class="muted" style="margin-top:8px;">
-        Auto-filled from the sheet if found. You can override any field.
-      </div>
+      <label for="site">Site / Location</label>
+      <input id="site" type="text" />
+    </div>
+    <div>
+      <label for="round">Round</label>
+      <input id="round" type="number" min="1" step="1" />
+    </div>
+    <div>
+      <label for="date">Date</label>
+      <input id="date" type="date" />
+    </div>
+    <div>
+      <label for="gameRange">Game range (1-based, optional)</label>
+      <input id="gameRange" type="text" />
     </div>
   </div>
 
-  <label style="margin-top:18px;">Generated PGN</label>
-  <textarea id="output" placeholder="Your PGN will appear here..." readonly></textarea>
+  <div style="margin-top:12px;">
+    <input type="checkbox" id="includeRatings" checked />
+    <label for="includeRatings" style="display:inline;font-weight:400;">Include Elo tags</label>
+  </div>
 
-  <footer class="muted">
-    Tip: Lichess accepts PGN with headers only and Result set to “*” for scheduled games.
-  </footer>
+  <div class="round-block">
+    <button id="parseBtn">Parse and build PGN</button>
+    <button id="downloadBtn" disabled>Download PGN</button>
+    <button id="copyBtn" disabled>Copy PGN</button>
+  </div>
+
+  <div id="msg" class="footer-note"></div>
+
+  <label for="output">Generated PGN</label>
+  <textarea id="output" readonly></textarea>
 
 <script>
 (function(){
@@ -89,6 +84,7 @@
   const siteEl = $('site');
   const roundEl = $('round');
   const dateEl = $('date');
+  const gameRangeEl = $('gameRange');
   const outputEl = $('output');
   const parseBtn = $('parseBtn');
   const downloadBtn = $('downloadBtn');
@@ -100,12 +96,12 @@
 
   function setStatus(text, ok=false, err=false) {
     statusEl.textContent = text;
-    statusEl.className = ok ? 'ok' : err ? 'error' : 'muted';
+    statusEl.className = ok ? 'ok' : err ? 'error' : 'footer-note';
   }
 
-  function setMsg(html, cls='muted') {
+  function setMsg(message, cls='footer-note') {
     msgEl.className = cls;
-    msgEl.innerHTML = html;
+    msgEl.textContent = message;
   }
 
   function readFile(file) {
@@ -115,7 +111,6 @@
       if (ext === 'csv') {
         reader.onload = () => {
           try {
-            // Convert CSV text to a pseudo sheet: xlsx utils can read CSV directly too
             const wb = XLSX.read(reader.result, { type: 'string' });
             resolve(wb);
           } catch(e) { reject(e); }
@@ -142,9 +137,7 @@
     return String(v).replace(/\s+/g, ' ').trim();
   }
 
-  // Try to auto-detect meta from the top text block
   function autodetectMeta(rows) {
-    // Flatten first 80 rows' single cells into lines for scanning
     const lines = [];
     for (let r = 0; r < Math.min(rows.length, 120); r++) {
       const row = rows[r].map(trimCell).filter(s => s !== '');
@@ -152,55 +145,40 @@
       lines.push(row.join(' '));
     }
 
-    let event = '', site = '', round = '', dateIso = '';
+    let site = '', round = '', dateIso = '';
 
     for (const line of lines) {
-      // Event: take the first long-ish title-like line or explicit "FIDE Grand Swiss..." line
-      if (!event && /grand swiss|tournament/i.test(line)) event = line.replace(/^From the .+?\s+/i, '').trim();
-      // Site / Location:
       const locMatch = line.match(/^Location\s*:\s*(.+)$/i);
       if (locMatch) site = locMatch[1].trim();
-      // Round + date in "Round 3 on 2025/09/06 ..." or similar
       const roundDateMatch = line.match(/^Round\s+(\d+)\s+on\s+(\d{4})[\/.-](\d{2})[\/.-](\d{2})/i);
       if (roundDateMatch) {
         round = roundDateMatch[1];
         dateIso = `${roundDateMatch[2]}-${roundDateMatch[3]}-${roundDateMatch[4]}`;
       }
-      // Date range line "Date : 2025/09/04 to 2025/09/15"
       const dateRange = line.match(/^Date\s*:\s*(\d{4})[\/.-](\d{2})[\/.-](\d{2})\s+to\s+(\d{4})/i);
       if (!dateIso && dateRange) {
         dateIso = `${dateRange[1]}-${dateRange[2]}-${dateRange[3]}`;
       }
     }
 
-    // Fallback: title line near top with "FIDE ... Open"
-    if (!event) {
-      const titleLine = lines.find(l => /Open|Championship|Tournament/i.test(l));
-      if (titleLine) event = titleLine;
-    }
-
-    return { event, site, round, dateIso };
+    return { site, round, dateIso };
   }
 
-  // Find the header row of the pairings table
   function findHeader(rows) {
     let headerRowIndex = -1;
     let cols = {};
     for (let r = 0; r < rows.length; r++) {
       const row = rows[r].map(trimCell);
-      // Look for a row that includes both White and Black headers
       const hasWhite = row.some(c => /^white$/i.test(c));
       const hasBlack = row.some(c => /^black$/i.test(c));
       if (hasWhite && hasBlack) {
         headerRowIndex = r;
-        // Map columns
         const map = {};
         row.forEach((val, idx) => {
           const v = val.toLowerCase();
           if (v === 'white') map.white = idx;
           if (v === 'black') map.black = idx;
           if (v === 'rtg' || v === 'rating' || v === 'elo') {
-            // There are usually two rating columns; we assign later by proximity.
             if (!map.ratingCols) map.ratingCols = [];
             map.ratingCols.push(idx);
           }
@@ -208,9 +186,7 @@
           if (v === 'result') map.resultCol = idx;
           if (v === 'bo.' || v === 'bo' || v === 'board') map.board = idx;
         });
-        // Heuristic: assign WhiteElo and BlackElo based on nearest rating columns
         if (map.ratingCols && map.ratingCols.length >= 2 && typeof map.white === 'number' && typeof map.black === 'number') {
-          // pick one rating col closest to white, one closest to black
           let whiteEloCol = map.ratingCols[0], blackEloCol = map.ratingCols[1];
           let bestW = Infinity, bestB = Infinity;
           for (const c of map.ratingCols) {
@@ -229,30 +205,99 @@
     return { headerRowIndex, cols };
   }
 
+  function normalizeResult(raw) {
+    if (raw === null || raw === undefined || trimCell(raw) === '') return '*';
+    const text = trimCell(raw).toLowerCase()
+      .replace(/½/g, '1/2')
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/\s+/g, '');
+    if (text === '1-0') return '1-0';
+    if (text === '0-1') return '0-1';
+    if (text === '1/2-1/2') return '1/2-1/2';
+    if (text === '*') return '*';
+    return '*';
+  }
+
+  function isTitle(text) {
+    return /^(GM|IM|FM|CM|WGM|WIM|WFM|WCM)$/.test(text.toUpperCase());
+  }
+
+  function isRating(text) {
+    return /^\d{3,4}$/.test(text);
+  }
+
+  function pickBestName(cells) {
+    const candidates = [];
+    for (const raw of cells) {
+      const value = trimCell(raw);
+      if (!value) continue;
+      if (isTitle(value)) continue;
+      if (isRating(value) || /^\d+$/.test(value)) continue;
+      if (/^(1\s*[-–—]\s*0|0\s*[-–—]\s*1|1\/2\s*[-–—]\s*1\/2|½\s*[-–—]\s*½|\*)$/i.test(value)) continue;
+
+      let score = 0;
+      if (/,/.test(value)) score += 8;
+      if (/[A-Za-z]/.test(value)) score += 6;
+      if (/\s/.test(value)) score += 2;
+      if (value.length >= 4) score += 1;
+      if (/^[A-Z]{1,3}$/.test(value)) score -= 6;
+      candidates.push({ value, score });
+    }
+    candidates.sort((a, b) => b.score - a.score);
+    return candidates[0] ? candidates[0].value : '';
+  }
+
+  function pickNameFromRange(row, start, endExclusive) {
+    const safeStart = Math.max(0, start || 0);
+    const safeEnd = Math.max(safeStart, Math.min(row.length, endExclusive ?? row.length));
+    return pickBestName(row.slice(safeStart, safeEnd));
+  }
+
   function parsePairings(rows, headerRowIndex, cols) {
     const games = [];
     for (let r = headerRowIndex + 1; r < rows.length; r++) {
       const row = rows[r].map(trimCell);
-      // Stop when we reach a blank-ish block or footer
       const joined = row.join(' ').trim();
       if (!joined) continue;
       if (/^you find all details|^chess\-tournament|^page|^created on/i.test(joined)) break;
 
-      const white = (cols.white != null) ? row[cols.white] : '';
-      const black = (cols.black != null) ? row[cols.black] : '';
+      const whiteCell = (cols.white !== null && cols.white !== undefined) ? row[cols.white] : '';
+      const blackCell = (cols.black !== null && cols.black !== undefined) ? row[cols.black] : '';
+      let white = whiteCell;
+      let black = blackCell;
 
-      if (!white && !black) continue; // skip empty lines
-      // Filter out total separators
+      if (!white && !black) continue;
       if (/^bo\./i.test(white)) continue;
 
-      // Heuristic to skip rows that are not actual game lines (e.g., ratings repeated by themselves)
-      if (!white || !black) continue;
+      const whiteRangeEnd = (cols.whiteElo !== null && cols.whiteElo !== undefined) ? cols.whiteElo : ((cols.resultCol !== null && cols.resultCol !== undefined) ? cols.resultCol : row.length);
+      const blackRangeEnd = (cols.blackElo !== null && cols.blackElo !== undefined) ? cols.blackElo : row.length;
+      const whitePicked = pickNameFromRange(row, cols.white || 0, whiteRangeEnd);
+      const blackPicked = pickNameFromRange(row, cols.black || 0, blackRangeEnd);
+      if (whitePicked) white = whitePicked;
+      if (blackPicked) black = blackPicked;
 
-      const whiteElo = (cols.whiteElo != null) ? row[cols.whiteElo] : '';
-      const blackElo = (cols.blackElo != null) ? row[cols.blackElo] : '';
-      games.push({ white, black, whiteElo, blackElo });
+      if (!white || !black || isTitle(white) || isTitle(black)) continue;
+
+      const whiteElo = (cols.whiteElo !== null && cols.whiteElo !== undefined) ? row[cols.whiteElo] : '';
+      const blackElo = (cols.blackElo !== null && cols.blackElo !== undefined) ? row[cols.blackElo] : '';
+      const result = (cols.resultCol !== null && cols.resultCol !== undefined) ? normalizeResult(row[cols.resultCol]) : '*';
+      games.push({ white, black, whiteElo, blackElo, result });
     }
     return games;
+  }
+
+  function parseGameRange(text, total) {
+    const value = trimCell(text);
+    if (!value) return { start: 1, end: total };
+    const m = value.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if (!m) return { error: 'Invalid game range. Use "N" or "N-M", e.g. "12-30".' };
+    let start = parseInt(m[1], 10);
+    let end = m[2] ? parseInt(m[2], 10) : start;
+    if (start < 1 || end < 1) return { error: 'Game range must use positive numbers.' };
+    if (start > end) return { error: 'Game range start must be less than or equal to end.' };
+    if (start > total) return { error: `Game range starts at ${start}, but only ${total} games were found.` };
+    end = Math.min(end, total);
+    return { start, end };
   }
 
   function toPGN(games, meta, includeElo=true) {
@@ -273,16 +318,15 @@
         if (g.whiteElo) lines.push(`[WhiteElo "${g.whiteElo}"]`);
         if (g.blackElo) lines.push(`[BlackElo "${g.blackElo}"]`);
       }
-      lines.push(`[Result "*"]`);
+      lines.push(`[Result "${g.result || '*'}"]`);
       lines.push('');
-      lines.push('*');
+      lines.push(g.result || '*');
       lines.push('');
     }
     return lines.join('\n');
   }
 
   function fillMeta(meta) {
-    if (meta.event && !eventEl.value) eventEl.value = meta.event;
     if (meta.site && !siteEl.value) siteEl.value = meta.site;
     if (meta.round && !roundEl.value) roundEl.value = meta.round;
     if (meta.dateIso && !dateEl.value) dateEl.value = meta.dateIso;
@@ -293,37 +337,50 @@
       setMsg('Please load a file first.', 'error');
       return;
     }
+    const sourceRows = rawRows;
+
     const meta = {
       event: eventEl.value.trim(),
       site: siteEl.value.trim(),
       round: (roundEl.value || '').toString().trim(),
       dateIso: (dateEl.value || '').trim()
     };
-    // If meta missing, try auto-detect again
-    if (!meta.event || !meta.site || !meta.round || !meta.dateIso) {
-      const guessed = autodetectMeta(rawRows);
-      meta.event = meta.event || guessed.event;
+
+    if (!meta.site || !meta.round || !meta.dateIso) {
+      const guessed = autodetectMeta(sourceRows);
       meta.site = meta.site || guessed.site;
       meta.round = meta.round || guessed.round;
       meta.dateIso = meta.dateIso || guessed.dateIso;
       fillMeta(meta);
     }
 
-    const { headerRowIndex, cols } = findHeader(rawRows);
+    const { headerRowIndex, cols } = findHeader(sourceRows);
     if (headerRowIndex < 0 || cols.white == null || cols.black == null) {
-      setMsg('Could not find a pairings table with White/Black columns. Check your sheet headers or upload the exact Chess-Results export.', 'error');
+      setMsg('Could not find a pairings table with White/Black columns in the uploaded file.', 'error');
       return;
     }
-    const games = parsePairings(rawRows, headerRowIndex, cols);
+    const games = parsePairings(sourceRows, headerRowIndex, cols);
     if (games.length === 0) {
-      setMsg('No games detected under the header row. Make sure the file contains the pairings table.', 'error');
+      setMsg('No games detected under the header row. Make sure the source contains the pairings table.', 'error');
       return;
     }
-    const pgn = toPGN(games, meta, includeRatingsEl.checked);
+
+    const range = parseGameRange(gameRangeEl.value, games.length);
+    if (range.error) {
+      setMsg(range.error, 'error');
+      return;
+    }
+    const selectedGames = games.slice(range.start - 1, range.end);
+    if (selectedGames.length === 0) {
+      setMsg('Selected range contains no games.', 'error');
+      return;
+    }
+
+    const pgn = toPGN(selectedGames, meta, includeRatingsEl.checked);
     outputEl.value = pgn;
     downloadBtn.disabled = false;
     copyBtn.disabled = false;
-    setMsg(`Parsed ${games.length} games.`, 'ok');
+    setMsg(`Parsed ${selectedGames.length} game(s) from ${games.length} total.`, 'ok');
   }
 
   function download(filename, text) {
@@ -354,17 +411,10 @@
       const rows = toArrayOfArrays(sheet);
       rawRows = rows;
 
-      // Try to detect meta and fill
       const detected = autodetectMeta(rows);
       fillMeta(detected);
 
-      // Quick header check
-      const { headerRowIndex } = findHeader(rows);
-      if (headerRowIndex >= 0) {
-        setStatus(`Loaded ${file.name} — found pairings header at row ${headerRowIndex + 1}.`, true);
-      } else {
-        setStatus(`Loaded ${file.name} — couldn’t find pairings header.`, false);
-      }
+      setStatus(`Loaded ${file.name}.`, true);
     } catch (err) {
       console.error(err);
       setStatus('Failed to read file.', false, true);
@@ -386,7 +436,19 @@
       await navigator.clipboard.writeText(outputEl.value || '');
       setMsg('PGN copied to clipboard.', 'ok');
     } catch {
-      setMsg('Unable to copy automatically. Please select and copy manually.', 'error');
+      try {
+        const textarea = outputEl;
+        textarea.select();
+        // Legacy fallback for browsers where Clipboard API copy is unavailable.
+        const copied = document.execCommand('copy');
+        if (copied) {
+          setMsg('PGN copied to clipboard.', 'ok');
+        } else {
+          setMsg('Unable to copy automatically. Please select and copy manually.', 'error');
+        }
+      } catch {
+        setMsg('Unable to copy automatically. Please select and copy manually.', 'error');
+      }
     }
   });
 
