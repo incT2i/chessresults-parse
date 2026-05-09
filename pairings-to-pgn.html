@@ -7,43 +7,59 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root { color-scheme: light dark; }
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 20px; line-height: 1.4; }
-    h2 { font-size: 1.3rem; margin-bottom: 12px; }
-    label { display: block; font-weight: 600; margin: 12px 0 6px; }
-    textarea { width: 100%; height: 200px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; resize: vertical; box-sizing: border-box; }
-    input[type="text"], input[type="date"], input[type="number"] { width: 100%; padding: 8px; box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 16px; line-height: 1.35; }
+    h2 { font-size: 1.2rem; margin: 0 0 8px; }
+    label { display: block; font-weight: 600; margin: 8px 0 4px; }
+    textarea { width: 100%; height: 130px; padding: 8px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; resize: vertical; box-sizing: border-box; }
+    #output { height: 260px; }
+    input[type="text"], input[type="date"], input[type="number"] { width: 100%; padding: 6px 8px; box-sizing: border-box; }
     button { padding: 8px 12px; border-radius: 5px; border: 1px solid #ccc; background: #eee; color: #222; cursor: pointer; margin-right: 8px; transition: background 0.2s; }
     button:hover { background-color: #ddd; }
-    .round-block { margin: 12px 0 20px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .footer-note { margin-top: 10px; opacity: 0.7; font-size: 0.98rem; }
-    .error { color: #b00020; font-weight: 600; margin-top: 8px; }
-    .ok { color: #0a7; font-weight: 600; margin-top: 8px; }
+    .meta-grid { display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)); gap: 8px 12px; margin-top: 6px; }
+    .round-block { margin: 10px 0 10px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .footer-note { margin-top: 6px; opacity: 0.7; font-size: 0.95rem; }
+    .error { color: #b00020; font-weight: 600; margin-top: 6px; }
+    .ok { color: #0a7; font-weight: 600; margin-top: 6px; }
+    @media (max-width: 860px) {
+      .meta-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .meta-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <h2>Chess-Results pairings to PGN</h2>
 
   <label for="textInput">Paste full Chess-Results pairings page text:</label>
-  <textarea id="textInput" placeholder="Paste the entire page text here..."></textarea>
+  <textarea id="textInput"></textarea>
 
   <label for="file">Or upload pairings file (XLSX/XLS/CSV):</label>
   <input id="file" type="file" accept=".xlsx,.xls,.csv" />
   <div id="status" class="footer-note">No file loaded.</div>
 
-  <label for="event">Tournament event</label>
-  <input id="event" type="text" placeholder="e.g., FIDE Grand Swiss Tournament 2025 Open" />
-
-  <label for="site">Site / Location</label>
-  <input id="site" type="text" placeholder="e.g., Samarkand" />
-
-  <label for="round">Round</label>
-  <input id="round" type="number" min="1" step="1" placeholder="e.g., 3" />
-
-  <label for="date">Date</label>
-  <input id="date" type="date" />
-
-  <label for="gameRange">Game range (1-based, optional)</label>
-  <input id="gameRange" type="text" placeholder="e.g., 12-30 or 7" />
+  <div class="meta-grid">
+    <div>
+      <label for="event">Tournament event</label>
+      <input id="event" type="text" />
+    </div>
+    <div>
+      <label for="site">Site / Location</label>
+      <input id="site" type="text" />
+    </div>
+    <div>
+      <label for="round">Round</label>
+      <input id="round" type="number" min="1" step="1" />
+    </div>
+    <div>
+      <label for="date">Date</label>
+      <input id="date" type="date" />
+    </div>
+    <div>
+      <label for="gameRange">Game range (1-based, optional)</label>
+      <input id="gameRange" type="text" />
+    </div>
+  </div>
 
   <div style="margin-top:12px;">
     <input type="checkbox" id="includeRatings" checked />
@@ -59,7 +75,7 @@
   <div id="msg" class="footer-note"></div>
 
   <label for="output">Generated PGN</label>
-  <textarea id="output" placeholder="Your PGN will appear here..." readonly></textarea>
+  <textarea id="output" readonly></textarea>
 
   <p class="footer-note">If pasted text exists, it is used first. Otherwise the uploaded file is used.</p>
 
@@ -135,10 +151,9 @@
       lines.push(row.join(' '));
     }
 
-    let event = '', site = '', round = '', dateIso = '';
+    let site = '', round = '', dateIso = '';
 
     for (const line of lines) {
-      if (!event && /grand swiss|tournament/i.test(line)) event = line.replace(/^From the .+?\s+/i, '').trim();
       const locMatch = line.match(/^Location\s*:\s*(.+)$/i);
       if (locMatch) site = locMatch[1].trim();
       const roundDateMatch = line.match(/^Round\s+(\d+)\s+on\s+(\d{4})[\/.-](\d{2})[\/.-](\d{2})/i);
@@ -152,12 +167,7 @@
       }
     }
 
-    if (!event) {
-      const titleLine = lines.find(l => /Open|Championship|Tournament/i.test(l));
-      if (titleLine) event = titleLine;
-    }
-
-    return { event, site, round, dateIso };
+    return { site, round, dateIso };
   }
 
   function findHeader(rows) {
@@ -214,6 +224,41 @@
     return '*';
   }
 
+  function isTitle(text) {
+    return /^(GM|IM|FM|CM|WGM|WIM|WFM|WCM)$/.test(text.toUpperCase());
+  }
+
+  function isRating(text) {
+    return /^\d{3,4}$/.test(text);
+  }
+
+  function pickBestName(cells) {
+    const candidates = [];
+    for (const raw of cells) {
+      const value = trimCell(raw);
+      if (!value) continue;
+      if (isTitle(value)) continue;
+      if (isRating(value) || /^\d+$/.test(value)) continue;
+      if (/^(1\s*[-–—]\s*0|0\s*[-–—]\s*1|1\/2\s*[-–—]\s*1\/2|½\s*[-–—]\s*½|\*)$/i.test(value)) continue;
+
+      let score = 0;
+      if (/,/.test(value)) score += 8;
+      if (/[A-Za-z]/.test(value)) score += 6;
+      if (/\s/.test(value)) score += 2;
+      if (value.length >= 4) score += 1;
+      if (/^[A-Z]{1,3}$/.test(value)) score -= 6;
+      candidates.push({ value, score });
+    }
+    candidates.sort((a, b) => b.score - a.score);
+    return candidates[0] ? candidates[0].value : '';
+  }
+
+  function pickNameFromRange(row, start, endExclusive) {
+    const safeStart = Math.max(0, start || 0);
+    const safeEnd = Math.max(safeStart, Math.min(row.length, endExclusive == null ? row.length : endExclusive));
+    return pickBestName(row.slice(safeStart, safeEnd));
+  }
+
   function parseTextToRows(text) {
     const lines = text.split(/\r?\n/);
     const rows = [];
@@ -240,12 +285,22 @@
       if (!joined) continue;
       if (/^you find all details|^chess\-tournament|^page|^created on/i.test(joined)) break;
 
-      const white = (cols.white != null) ? row[cols.white] : '';
-      const black = (cols.black != null) ? row[cols.black] : '';
+      const whiteCell = (cols.white != null) ? row[cols.white] : '';
+      const blackCell = (cols.black != null) ? row[cols.black] : '';
+      let white = whiteCell;
+      let black = blackCell;
 
       if (!white && !black) continue;
       if (/^bo\./i.test(white)) continue;
-      if (!white || !black) continue;
+
+      const whiteRangeEnd = cols.whiteElo != null ? cols.whiteElo : (cols.resultCol != null ? cols.resultCol : row.length);
+      const blackRangeEnd = cols.blackElo != null ? cols.blackElo : row.length;
+      const whitePicked = pickNameFromRange(row, cols.white || 0, whiteRangeEnd);
+      const blackPicked = pickNameFromRange(row, cols.black || 0, blackRangeEnd);
+      if (whitePicked) white = whitePicked;
+      if (blackPicked) black = blackPicked;
+
+      if (!white || !black || isTitle(white) || isTitle(black)) continue;
 
       const whiteElo = (cols.whiteElo != null) ? row[cols.whiteElo] : '';
       const blackElo = (cols.blackElo != null) ? row[cols.blackElo] : '';
@@ -296,7 +351,6 @@
   }
 
   function fillMeta(meta) {
-    if (meta.event && !eventEl.value) eventEl.value = meta.event;
     if (meta.site && !siteEl.value) siteEl.value = meta.site;
     if (meta.round && !roundEl.value) roundEl.value = meta.round;
     if (meta.dateIso && !dateEl.value) dateEl.value = meta.dateIso;
@@ -318,9 +372,8 @@
       dateIso: (dateEl.value || '').trim()
     };
 
-    if (!meta.event || !meta.site || !meta.round || !meta.dateIso) {
+    if (!meta.site || !meta.round || !meta.dateIso) {
       const guessed = autodetectMeta(sourceRows);
-      meta.event = meta.event || guessed.event;
       meta.site = meta.site || guessed.site;
       meta.round = meta.round || guessed.round;
       meta.dateIso = meta.dateIso || guessed.dateIso;
